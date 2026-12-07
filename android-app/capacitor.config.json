@@ -1,0 +1,10 @@
+{
+  "appId": "io.futureneers.sacredsound",
+  "appName": "Sacred Sound",
+  "webDir": "www",
+  "backgroundColor": "#05040a",
+  "android": {
+    "backgroundColor": "#05040a",
+    "allowMixedContent": false
+  }
+}
