@@ -15,7 +15,6 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - uses: android-actions/setup-android@v3
       - name: Web-App ins Android-Projekt kopieren
         run: mkdir -p android-app/www && cp -r mobile/. android-app/www/
       - name: Gleicher Signaturschlüssel bei jedem Bau (damit Updates sich drüber installieren lassen)
