@@ -1,5 +1,5 @@
-// Sacred Sound offline cache, version 6d56cdfd0d
-const CACHE = "sacred-sound-mobile-6d56cdfd0d";
+// Sacred Sound offline cache, version d14054374d
+const CACHE = "sacred-sound-mobile-d14054374d";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

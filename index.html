@@ -5,19 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sacred Spaces</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#05040a">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 
 <style>
   :root { --ink: #f3e9d8; --dim: rgba(243,233,216,.55); --panel: rgba(10,8,20,.72); }
-  html, body { margin: 0; height: 100%; background: #05040a; overflow: hidden; color: var(--ink);
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
   canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
   #gl, #cv, #mantra, #waves { filter: brightness(0.8); }   /* all themes a little darker and more mystical */
   #folderinfo { color: var(--dim); font-size: 13px; margin-top: 10px; }
   #imgc { mix-blend-mode: screen; opacity: 0; }
+  #edge { pointer-events: none; }   /* soft mask: the image fades to pure black towards every edge */
   #fader { position: fixed; inset: 0; background: #000; opacity: 1; pointer-events: none;
     transition: opacity 1.4s ease; }
   body.hide-cursor, body.hide-cursor * { cursor: none !important; }
@@ -53,6 +54,7 @@
 <canvas id="mantra"></canvas>
 <canvas id="waves"></canvas>
 <canvas id="imgc"></canvas>
+<canvas id="edge"></canvas>
 <input id="filepick" type="file" accept="image/*" multiple style="display:none">
 <div id="fader"></div>
 <div id="toast"></div>
@@ -924,7 +926,7 @@ function resetParticles() {
   P.length = 0;
   const n = Math.round(Math.min(4500, (W * Hh) / 520));
   for (let i = 0; i < n; i++) { const p = {}; spawn(p, true); p.life = Math.random() * p.max; P.push(p); }
-  ctx.fillStyle = "#05040a"; ctx.fillRect(0, 0, W, Hh);
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, Hh);
 }
 const rgb = (c, a) => `rgba(${c[0]*255|0},${c[1]*255|0},${c[2]*255|0},${a})`;
 function palJS(t) {
@@ -1307,6 +1309,29 @@ function resize() {
   resetParticles();
 }
 addEventListener("resize", resize);
+
+// Edge mask: a dithered black frame on top of all layers. Fully transparent in the middle, a long smooth
+// fall-off, and exactly #000 at the outer edge, so no greyish rim shows up on a projector.
+function drawEdge() {
+  const ec = $("edge"), k = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(innerWidth * k)), h = Math.max(1, Math.round(innerHeight * k));
+  ec.width = w; ec.height = h;
+  const ex = ec.getContext("2d"), img = ex.createImageData(w, h), d = img.data;
+  const P = 4.0, IN = 0.60, OUT = 1.00;          // shape (rounded rectangle) and where the fade starts / ends
+  for (let y = 0; y < h; y++) {
+    const ay = Math.pow(Math.abs((y + 0.5) / h * 2 - 1), P);
+    for (let x = 0; x < w; x++) {
+      const ax = Math.pow(Math.abs((x + 0.5) / w * 2 - 1), P);
+      let r = (Math.pow(ax + ay, 1 / P) - IN) / (OUT - IN);
+      let a = r <= 0 ? 0 : r >= 1 ? 1 : r * r * r * (r * (r * 6 - 15) + 10);   // smootherstep
+      a = a >= 1 ? 255 : Math.min(255, Math.max(0, Math.floor(a * 255 + Math.random())));   // dither: no banding
+      d[(y * w + x) * 4 + 3] = a;
+    }
+  }
+  ex.putImageData(img, 0, 0);
+}
+addEventListener("resize", drawEdge);
+drawEdge();
 
 // ---------------------------------------------------------------- transitions
 let autoCount = 0, seqPos = 0, bag = [], lastTheme = -1, palT = 0;

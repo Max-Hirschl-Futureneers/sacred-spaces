@@ -1,5 +1,5 @@
-// Sacred Spaces offline cache, version 1e4ca4a595
-const CACHE = "sacred-spaces-1e4ca4a595";
+// Sacred Spaces offline cache, version 46c84cc6c0
+const CACHE = "sacred-spaces-46c84cc6c0";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
